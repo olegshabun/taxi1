@@ -1,0 +1,48 @@
+workflows:
+  kharkiv-taxi-android:
+    name: KHARKIV TAXI Android APK
+    max_build_duration: 60
+    environment:
+      flutter: stable
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build Android APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+
+name: kharkiv_taxi
+description: KHARKIV TAXI Android prototype
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+# KHARKIV TAXI — Android prototype
+
+## Cloud build with Codemagic
+1. Add this repository in Codemagic.
+2. Select Flutter and use `codemagic.yaml`.
+3. Start workflow `KHARKIV TAXI Android APK`.
+4. Download the APK from build artifacts.
+
+## Cloud build with GitHub Actions
+The workflow `.github/workflows/build-apk.yml` runs on push to `main` or manually from Actions.
+Download `KHARKIV-TAXI-APK` from the run's Artifacts section.
+
+## Important
+This is a UI/demo prototype. It does not provide live dispatch, GPS tracking, real maps, authentication, real payments, driver verification, or a production backend. The displayed fares are placeholders.
