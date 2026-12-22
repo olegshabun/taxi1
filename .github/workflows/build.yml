@@ -1,34 +1,96 @@
+@echo off
+setlocal
+where flutter >nul 2>nul
+if errorlevel 1 (
+  echo Flutter SDK not found. Install Flutter and add flutter\bin to PATH.
+  pause
+  exit /b 1
+)
+flutter create --platforms=android .
+if errorlevel 1 goto :fail
+flutter pub get
+if errorlevel 1 goto :fail
+flutter build apk --release
+if errorlevel 1 goto :fail
+echo.
+echo APK created at: build\app\outputs\flutter-apk\app-release.apk
+pause
+exit /b 0
+:fail
+echo APK build failed. Read the error messages above.
+pause
+exit /b 1
 
-name: Build KHARKIV TAXI APK
+name: kharkiv_taxi
+description: KHARKIV TAXI passenger and driver prototype.
+publish_to: 'none'
+version: 0.1.0+1
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+environment:
+  sdk: '>=3.3.0 <4.0.0'
 
-jobs:
-  build:
-    name: Build Android APK
-    runs-on: ubuntu-latest
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
+flutter:
+  uses-material-design: true
 
-      - name: Install dependencies
-        run: flutter pub get
+# KHARKIV TAXI — prototype 0.1
 
-      - name: Build APK
-        run: flutter build apk --release
+Flutter starter app for the KHARKIV TAXI passenger and driver experiences.
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: KHARKIV-TAXI-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+## Included
+- Passenger / driver mode switch
+- Black + yellow branding
+- Taxi class selection and demo price estimates
+- Cash / card payment choice (UI only)
+- Driver online/offline state
+- Demo order acceptance and trip lifecycle
+- 10% service commission calculation
+
+## Run locally
+1. Install Flutter SDK (stable) and Android Studio / Xcode.
+2. Extract this project.
+3. In the project directory run:
+
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+## Important limitations
+This is a local interactive UI prototype. It does **not** yet include:
+- Real user accounts, phone OTP, backend API or database
+- Live maps, geolocation or driver tracking
+- Real driver dispatch between separate devices
+- Card processing or cash settlement
+- Push notifications, production security, admin/dispatcher panel
+
+The prices shown are demo placeholders, not published Kharkiv fares.
+The app must be connected to a backend and tested before real-world use.
+
+## Next engineering milestone
+Create a NestJS API + PostgreSQL/PostGIS backend, then connect authentication,
+driver presence, order dispatch, trip state, pricing, wallet and payment provider.
+
+## Build an Android APK
+
+### On Windows
+1. Install Flutter SDK and Android Studio (including Android SDK tools).
+2. Add Flutter's `bin` directory to the Windows `PATH`.
+3. Open this folder in File Explorer and double-click `build_apk_windows.bat`.
+4. When the build succeeds, find the APK at `build\\app\\outputs\\flutter-apk\\app-release.apk`.
+
+### Build in the cloud with GitHub Actions
+1. Create a GitHub repository and upload the contents of this project.
+2. Open the repository's **Actions** tab and run **Build KHARKIV TAXI APK** (or push to `main`).
+3. Open the completed workflow run and download the `kharkiv-taxi-android-apk` artifact.
+
+The APK produced by this workflow is still the current demo prototype. It is not a production taxi service and does not provide live dispatch, real maps/tracking, accounts or real card payments.
